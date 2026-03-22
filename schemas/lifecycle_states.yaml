@@ -1,0 +1,187 @@
+# AI Registry — Lifecycle States & Transition Rules
+# Defines all valid states and which transitions are permitted.
+
+states:
+  proposed:
+    label: "Proposed"
+    description: >
+      Agent has been submitted for consideration. Not yet under formal review.
+      Author can still edit the registration record freely.
+    allowed_transitions:
+      - under_review
+      - withdrawn
+    who_can_transition:
+      - agent-author
+      - registry-admin
+    required_fields:
+      - agent.id
+      - agent.name
+      - agent.description
+      - owner.team
+      - owner.pm
+      - classification.type
+      - classification.risk_level
+      - classification.data_sensitivity
+
+  under_review:
+    label: "Under Review"
+    description: >
+      Formal governance review is in progress. Agent record is locked
+      for editing. Reviewer is assigned and conducting assessment.
+    allowed_transitions:
+      - approved
+      - rejected
+      - proposed       # Returned for more information
+    who_can_transition:
+      - reviewer
+      - approver
+      - registry-admin
+    required_fields:
+      - governance.governance_ticket
+      - human_oversight.autonomy_level
+      - human_oversight.fallback_procedure
+      - evaluation.primary_metric
+
+  approved:
+    label: "Approved"
+    description: >
+      Agent has passed governance review and is cleared for staging deployment.
+      Approval is valid for the review interval specified.
+    allowed_transitions:
+      - staging
+      - rejected       # Approval revoked
+    who_can_transition:
+      - approver
+      - registry-admin
+    required_fields:
+      - governance.approved_by
+      - governance.approval_date
+      - governance.next_review
+      - governance.compliance_checks.data_privacy_review
+      - governance.compliance_checks.security_review
+
+  staging:
+    label: "Staging"
+    description: >
+      Agent is deployed in a limited, monitored environment.
+      Performance data is being collected against the evaluation plan.
+      Minimum staging period is 14 days before production promotion.
+    allowed_transitions:
+      - production
+      - suspended
+      - rejected
+    who_can_transition:
+      - approver
+      - registry-admin
+    minimum_duration_days: 14
+    required_fields:
+      - technical.deployment_environment
+      - evaluation.baseline_established
+
+  production:
+    label: "Production"
+    description: >
+      Agent is fully deployed and actively governed.
+      Subject to periodic evaluation per review_interval_days.
+      Automatic suspension triggered if policy violations detected.
+    allowed_transitions:
+      - suspended
+      - retired
+    who_can_transition:
+      - approver
+      - registry-admin
+    required_fields:
+      - governance.agent_score
+      - governance.last_reviewed
+
+  suspended:
+    label: "Suspended"
+    description: >
+      Agent has been temporarily halted due to a detected issue.
+      All agent activity must stop within 1 hour of suspension.
+      A resolution plan must be submitted within 48 hours.
+    allowed_transitions:
+      - production      # After issue resolved and re-reviewed
+      - retired         # If issue cannot be resolved
+    who_can_transition:
+      - approver
+      - registry-admin
+      - oncall          # Emergency suspension only
+    sla_resolution_hours: 48
+    required_fields:
+      - suspension_reason
+      - suspension_date
+      - suspension_actor
+
+  retired:
+    label: "Retired"
+    description: >
+      Agent has been permanently decommissioned. Record is archived
+      for audit purposes but agent is no longer operational.
+      All integrations must be disconnected before retirement.
+    allowed_transitions: []     # Terminal state — no further transitions
+    who_can_transition:
+      - approver
+      - registry-admin
+    required_fields:
+      - retirement_reason
+      - retirement_date
+      - data_deletion_confirmed
+
+  rejected:
+    label: "Rejected"
+    description: >
+      Agent was not approved for deployment. Author may revise
+      and resubmit as a new proposed record.
+    allowed_transitions:
+      - proposed        # Resubmission creates a new version
+    who_can_transition:
+      - approver
+      - registry-admin
+    required_fields:
+      - rejection_reason
+      - rejection_date
+
+  withdrawn:
+    label: "Withdrawn"
+    description: >
+      Author voluntarily withdrew the agent before review completed.
+    allowed_transitions: []     # Terminal state
+    who_can_transition:
+      - agent-author
+      - registry-admin
+
+# ── AUTOMATIC SUSPENSION TRIGGERS ──────────────────────────────────────────
+# These conditions automatically move an agent to suspended
+# regardless of current state, without human approval required.
+automatic_suspension_triggers:
+  - condition: "data_handling_violations > 0"
+    reason: "PHI/PII data handling violation detected"
+    notify: ["registry-admin", "legal", "ciso"]
+
+  - condition: "policy_violation_rate > 0.05"
+    reason: "Policy violation rate exceeds 5% threshold"
+    notify: ["registry-admin", "owner.team"]
+
+  - condition: "agent_score < 30"
+    reason: "AGENT Score dropped below minimum threshold"
+    notify: ["registry-admin", "owner.pm"]
+
+  - condition: "bias_incident_detected"
+    reason: "Bias incident reported"
+    notify: ["registry-admin", "legal", "owner.pm"]
+
+# ── REVIEW INTERVALS BY RISK LEVEL ─────────────────────────────────────────
+review_intervals:
+  low:
+    days: 180
+    evaluation_frequency: "monthly"
+  medium:
+    days: 90
+    evaluation_frequency: "weekly"
+  high:
+    days: 60
+    evaluation_frequency: "weekly"
+  critical:
+    days: 30
+    evaluation_frequency: "daily"

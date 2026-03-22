@@ -1,0 +1,113 @@
+# Claims Pre-Submission Risk Scorer — Registry Registration
+# Worked example: production AI agent in healthcare revenue cycle management
+
+agent:
+  id: "rcm-claims-001"
+  name: "Claims Pre-Submission Risk Scorer"
+  version: "2.1.0"
+  status: "production"
+  description: >
+    Predicts the likelihood of insurance claim denial before submission.
+    Scores each claim on 12 risk factors, flags high-risk claims for
+    human review, and routes low-risk claims for automatic submission.
+    Reduces first-pass denial rate and eliminates manual pre-screening.
+  created_date: "2024-07-15"
+  tags:
+    - "healthcare"
+    - "rcm"
+    - "claims"
+    - "prediction"
+    - "hipaa"
+
+owner:
+  team: "revenue-cycle-platform"
+  lead: "rcm-lead@company.com"
+  pm: "rcm-pm@company.com"
+  oncall_rotation: "pagerduty/rcm-platform"
+  slack_channel: "#rcm-ai-platform"
+
+classification:
+  type: "prediction"
+  risk_level: "high"
+  risk_justification: >
+    Agent accesses PHI, influences revenue-critical decisions, and
+    operates semi-autonomously on claims submitted to external payers.
+    Errors directly affect patient billing and company revenue.
+  data_sensitivity: "phi"
+  regulatory_frameworks:
+    - "HIPAA"
+    - "SOC2_type2"
+    - "internal_ai_policy_v3"
+
+technical:
+  model_or_framework: "custom-xgboost-ensemble"
+  hosting: "self-hosted"
+  deployment_environment: "production"
+  deployment_region:
+    - "us-east-1"
+  capabilities:
+    - "claim-risk-scoring"
+    - "denial-prediction"
+    - "auto-routing"
+    - "human-escalation"
+  integrations:
+    - system: "claims-processor"
+      access: "read"
+      purpose: "Read claim data for scoring"
+      data_accessed:
+        - "claim_codes"
+        - "patient_insurance_info"
+        - "provider_details"
+    - system: "billing-queue"
+      access: "write"
+      purpose: "Route claims to manual or auto-submission queue"
+      data_accessed:
+        - "queue_routing_flags"
+    - system: "audit-log"
+      access: "write"
+      purpose: "Log every scoring decision for compliance"
+      data_accessed:
+        - "scoring_decisions"
+
+human_oversight:
+  autonomy_level: "semi-autonomous"
+  escalation_triggers:
+    - "Risk score above 0.75 — routes to human review queue"
+    - "Missing or malformed claim data — routes to manual processing"
+    - "Unknown payer — routes to specialist review"
+    - "Claim value above $50,000 — always requires human sign-off"
+  escalation_reviewer: "billing-specialist-team"
+  fallback_procedure: >
+    If agent is unavailable, all claims route to manual review queue.
+    Billing team capacity is sized to handle 100% manual volume.
+    SLA: manual fallback activates within 5 minutes of agent downtime.
+  hitl_checkpoint: true
+
+governance:
+  approved_by: "ai-governance-board"
+  approval_date: "2024-08-28"
+  last_reviewed: "2025-03-01"
+  next_review: "2025-05-01"
+  review_interval_days: 60
+  agent_score: 94.0
+  governance_ticket: "https://jira.company.com/AIREV-204"
+  compliance_checks:
+    data_privacy_review: true
+    security_review: true
+    bias_assessment: true
+    legal_review: true
+
+evaluation:
+  primary_metric: "first_pass_claim_denial_rate"
+  success_threshold: "Below 18% denial rate (baseline was 18.4%)"
+  metrics:
+    accuracy_metric: "Prediction correctness vs actual payer outcomes (30-day lag)"
+    completion_metric: "% of claims scored and routed within 2-second SLA"
+    compliance_metric: "PHI handling violations (target: zero)"
+    business_metric: "Monthly revenue protected via denial reduction"
+  baseline_established: true
+  baseline_description: >
+    Pre-agent: 18.4% first-pass denial rate, 14-day average rework cycle,
+    47 billing FTEs spending ~60% time on manual pre-screening.
+  evaluation_frequency: "weekly"
+  data_source: "production_logs + payer_outcome_feed"

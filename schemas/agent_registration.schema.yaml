@@ -1,0 +1,109 @@
+# AI Registry — Agent Registration Schema
+# Use this schema to register any AI agent in your enterprise registry.
+# Copy, fill in, and submit for governance review.
+
+# ── AGENT IDENTITY ─────────────────────────────────────────────────────────
+agent:
+  id: ""                          # Unique ID — format: team-function-NNN e.g. rcm-claims-001
+  name: ""                        # Human-readable name
+  version: ""                     # Semantic version e.g. 1.0.0
+  status: "proposed"              # Always start as proposed — governance changes this
+  description: ""                 # One paragraph: what does this agent do?
+  created_date: ""                # YYYY-MM-DD
+  tags: []                        # Free-form tags for discovery
+
+# ── OWNERSHIP ──────────────────────────────────────────────────────────────
+owner:
+  team: ""                        # Team responsible for this agent
+  lead: ""                        # Engineering lead email
+  pm: ""                          # Product manager email
+  oncall_rotation: ""             # On-call schedule ID or link
+  slack_channel: ""               # Primary support channel
+
+# ── CLASSIFICATION ─────────────────────────────────────────────────────────
+classification:
+  # Agent type — what category of AI system is this?
+  type: ""                        # prediction | generation | action | orchestrator | hybrid
+
+  # Risk level — determines governance path required
+  risk_level: ""                  # low | medium | high | critical
+  risk_justification: ""          # Why this risk level was assigned
+
+  # Data sensitivity — what's the most sensitive data this agent touches?
+  data_sensitivity: ""            # public | internal | confidential | pii | phi
+
+  # Regulatory scope
+  regulatory_frameworks: []       # HIPAA | GDPR | SOC2 | PCI-DSS | internal_policy
+
+# ── TECHNICAL DETAILS ──────────────────────────────────────────────────────
+technical:
+  # Underlying model or framework
+  model_or_framework: ""          # e.g. gpt-4o | claude-3-5-sonnet | langchain | custom
+  hosting: ""                     # cloud-managed | self-hosted | third-party-api
+  deployment_environment: ""      # staging | production
+  deployment_region: []           # e.g. us-east-1 | eu-west-1
+
+  # What can this agent do?
+  capabilities: []                # List of named capabilities
+
+  # System integrations — what does this agent connect to?
+  integrations:
+    - system: ""                  # System name
+      access: ""                  # read | write | read-write | admin
+      purpose: ""                 # Why this access is needed
+      data_accessed: []           # Specific data types accessed
+
+# ── HUMAN OVERSIGHT ────────────────────────────────────────────────────────
+human_oversight:
+  # Does this agent operate autonomously or require human approval?
+  autonomy_level: ""              # supervised | semi-autonomous | autonomous
+
+  # What triggers a human escalation?
+  escalation_triggers: []
+
+  # Who reviews escalations?
+  escalation_reviewer: ""
+
+  # What is the fallback if the agent fails?
+  fallback_procedure: ""
+
+  # Is there a human-in-the-loop checkpoint before irreversible actions?
+  hitl_checkpoint: false          # true | false
+
+# ── GOVERNANCE ─────────────────────────────────────────────────────────────
+governance:
+  # Populated by governance team — do not fill in yourself
+  approved_by: null
+  approval_date: null
+  last_reviewed: null
+  next_review: null
+  review_interval_days: null      # Determined by risk level
+  agent_score: null               # From AGENT Score Framework evaluation
+  governance_ticket: null         # Link to governance review ticket
+
+  # Compliance certifications completed
+  compliance_checks:
+    data_privacy_review: false
+    security_review: false
+    bias_assessment: false
+    legal_review: false           # Required for high/critical risk agents
+
+# ── EVALUATION PLAN ────────────────────────────────────────────────────────
+evaluation:
+  # How will this agent's performance be measured?
+  # See: https://github.com/nextleap002-collab/agent-score-framework
+
+  primary_metric: ""              # The single most important metric
+  success_threshold: ""           # Minimum acceptable performance
+
+  metrics:
+    accuracy_metric: ""           # What measures correctness?
+    completion_metric: ""         # What measures task completion?
+    compliance_metric: ""         # What measures policy adherence?
+    business_metric: ""           # What measures value delivered?
+
+  baseline_established: false     # Has a pre-agent baseline been measured?
+  baseline_description: ""        # What was the manual process before?
+
+  evaluation_frequency: ""        # daily | weekly | monthly
+  data_source: ""                 # Where do metrics come from?
